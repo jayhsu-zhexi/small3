@@ -1,15 +1,15 @@
 (function(root){
  'use strict';
- const defaults={preset:'seven',digits:'1',count:7,operation:'mixed',minus:0,total:10};
+ const defaults={preset:'seven',scope:'all',focusTotal:5,digits:'1',count:7,operation:'mixed',minus:0,total:10};
  function valid(s){
-  return !!s && ['seven','custom'].includes(s.preset) && ['1','2','3','mixed'].includes(s.digits)
+  return !!s && (s.focusTotal===undefined||[5,10].includes(s.focusTotal)) && (s.scope===undefined||['all','first','last'].includes(s.scope)) && ['seven','custom'].includes(s.preset) && ['1','2','3','mixed'].includes(s.digits)
    && Number.isInteger(s.count)&&s.count>=3&&s.count<=10 && ['plus','mixed'].includes(s.operation)
    && Number.isInteger(s.minus)&&s.minus>=0&&s.minus<=Math.min(3,s.count-1)
    && [5,10,20,50].includes(s.total);
  }
  function question(settings,index,rng=Math.random){
   const pick=(lo,hi)=>lo+Math.floor(rng()*(hi-lo+1));
-  const seven=settings.preset==='seven', first=index<5;
+  const seven=settings.preset==='seven', first=settings.scope==='first'||(settings.scope!=='last'&&index<5);
   const digits=seven?(first?'1':'mixed'):settings.digits;
   const count=seven?(first?7:5):settings.count;
   const maxMinus=Math.min(3,count-1);
@@ -46,7 +46,9 @@
  function round(settings){
   if(!valid(settings))throw Error('請重新選擇題型。');
   const seen=new Set();
-  return Array.from({length:settings.preset==='seven'?10:settings.total},(_,i)=>{
+  const focused=settings.scope==='first'||settings.scope==='last';
+  const length=settings.preset==='custom'?settings.total:focused?(settings.focusTotal??5):10;
+  return Array.from({length},(_,i)=>{
    let q;
    for(let attempt=0;attempt<30;attempt++){
     q=question(settings,i);

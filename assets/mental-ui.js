@@ -6,12 +6,12 @@
  let settings=engine.defaults,session=null,tick,advance;
  try{
   const saved=JSON.parse(localStorage.getItem(key));
-  if(engine.valid(saved))settings=saved;
+  if(engine.valid(saved))settings={...engine.defaults,...saved};
  }catch{}
  for(let n=3;n<=10;n++)$('mCount').add(new Option(n+' 口',n));
  for(const n of [5,10,20,50])$('mTotal').add(new Option(n+' 題',n));
  function selected(){
-  return {preset:$('mPreset').value,digits:$('mDigits').value,count:+$('mCount').value,
+  return {preset:$('mPreset').value,scope:$('mScope').value,focusTotal:+$('mFocusTotal').value,digits:$('mDigits').value,count:+$('mCount').value,
    operation:$('mOperation').value,minus:+$('mMinus').value,total:+$('mTotal').value};
  }
  function vertical(target,terms){
@@ -30,16 +30,25 @@
  function preview(){
   const seven=$('mPreset').value==='seven';
   $('mentalCustom').hidden=seven;
-  $('sevenNote').hidden=!seven;
+  $('scopeLabel').hidden=$('sevenNote').hidden=!seven;
   $('minusLabel').hidden=$('mOperation').value==='plus';
   const short=$('mCount').value==='3';
   if(short&&$('mMinus').value==='3')$('mMinus').value='0';
   $('mMinus').options[3].disabled=short;
-  $('sampleLeft').textContent=seven?'第 1～5 題範例':'範例一';
-  $('sampleRight').textContent=seven?'第 6～10 題範例':'範例二';
   const config=selected();
-  vertical($('mentalSample'),seven?[8,3,-2,6,5,-4,7]:engine.question(config,0).terms);
-  vertical($('mentalSample2'),seven?[7,30,8,-20,9]:engine.question(config,1).terms);
+  const both=seven&&config.scope==='all';
+  $('focusTotalLabel').hidden=!seven||both;
+  const first=config.scope==='first';
+  $('sevenNote').textContent=both?'第 1～5 題為一位數 7 口，第 6～10 題為一、二位數混合 5 口。':
+   first?'每題都是一位數 7 口。':'每題都是一、二位數混合 5 口。';
+  $('sampleLeft').textContent=both?'第 1～5 題範例':seven?'純加法':'範例一';
+  $('sampleRight').textContent=both?'第 6～10 題範例':seven?'加減混合':'範例二';
+  const examples=seven
+   ? [both?[8,3,-2,6,5,-4,7]:first?[1,3,2,6,4,8,6]:[4,12,7,6,70],
+      first?[3,7,-9,1,5,4,-5]:[7,30,8,-20,9]]
+   : [engine.question(config,0).terms,engine.question(config,1).terms];
+  vertical($('mentalSample'),examples[0]);
+  vertical($('mentalSample2'),examples[1]);
  }
  function configure(){
   if(session?.locked&&!session.finished)return;

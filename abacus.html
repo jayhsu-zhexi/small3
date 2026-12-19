@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#203c32"><title>珠算練習室｜學習星球</title><meta name="description" content="連續撥珠、自由撥珠、自訂加減乘題，按確認答案再判斷，慢慢練到答對。"><link rel="stylesheet" href="/assets/abacus.css?v=chain-7"><script defer src="/assets/abacus-engine.js?v=chain-4"></script><script defer src="/assets/abacus-ui.js?v=mental-1"></script><link rel="stylesheet" href="/assets/completion-party.css?v=crown-cheer-47"><script defer src="/assets/completion-art.js?v=bear-transform-49"></script><script defer src="/assets/completion-party.js?v=chain-7"></script><link rel="stylesheet" href="/assets/mental.css?v=3"><script defer src="/assets/mental-engine.js?v=1"></script><script defer src="/assets/mental-ui.js?v=3"></script></head>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#203c32"><title>珠算練習室｜學習星球</title><meta name="description" content="連續撥珠、自由撥珠、自訂加減乘題，按確認答案再判斷，慢慢練到答對。"><link rel="stylesheet" href="/assets/abacus.css?v=chain-7"><script defer src="/assets/abacus-engine.js?v=chain-4"></script><script defer src="/assets/abacus-ui.js?v=mental-1"></script><link rel="stylesheet" href="/assets/completion-party.css?v=crown-cheer-47"><script defer src="/assets/completion-art.js?v=bear-transform-49"></script><script defer src="/assets/completion-party.js?v=chain-7"></script><link rel="stylesheet" href="/assets/mental.css?v=5"><script defer src="/assets/mental-engine.js?v=5"></script><script defer src="/assets/mental-ui.js?v=5"></script></head>
 <body><div id="answerEffect" class="answer-effect" aria-hidden="true" hidden><div class="answer-badge"><span class="answer-symbol"></span><strong id="effectLabel"></strong></div></div><main id="room"><header><a href="/">← 學習星球</a><button type="button" id="pickStyle" aria-haspopup="dialog" aria-controls="styleDialog"><span class="style-picture" aria-hidden="true" id="styleIcon"></span><span id="styleName">5 檔</span> ▾</button><button id="soundToggle" class="sound-toggle" type="button" aria-pressed="true" aria-label="音效已開啟，按下關閉">♪ 音效開</button></header><div class="page-title"><div><p class="eyebrow">一珠一數，慢慢練習</p><h1>珠算練習室</h1></div><div class="page-actions"><span class="mode" id="mode">自由練習</span><button id="toMental" type="button">心算練習</button><button id="openProblem" class="secondary" type="button" aria-haspopup="dialog">練習設定</button></div></div>
 <dialog id="styleDialog" aria-labelledby="styleTitle"><div class="panel">
 <button id="closeStyle" type="button" class="dialog-close" aria-label="關閉算盤選擇">✕</button>
@@ -48,7 +48,13 @@
  <form class="panel" id="mentalForm">
   <button type="button" class="dialog-close" id="mentalCancel" aria-label="取消設定">✕</button>
   <h2 id="mentalOptionsTitle">心算練習設定</h2>
-  <label>題型<select id="mPreset"><option value="seven">七級心算（10 題）</option><option value="custom">自訂題型</option></select></label>
+  <label>題型<select id="mPreset"><option value="seven">七級心算</option><option value="custom">自訂題型</option></select></label>
+  <label id="scopeLabel">練習範圍<select id="mScope">
+   <option value="all">全部（兩種題型各 5 題）</option>
+   <option value="first">第 1～5 題型｜一位數 7 口</option>
+   <option value="last">第 6～10 題型｜混合 5 口</option>
+  </select></label>
+  <label id="focusTotalLabel" hidden>練習題數<select id="mFocusTotal"><option value="5">5 題</option><option value="10">10 題</option></select></label>
   <p id="sevenNote">第 1～5 題為一位數 7 口，第 6～10 題為一、二位數混合 5 口。</p>
   <div id="mentalCustom" hidden>
    <label>數字位數<select id="mDigits"><option value="1">1 位數</option><option value="2">2 位數</option><option value="3">3 位數</option><option value="mixed">1～2 位混合</option></select></label>

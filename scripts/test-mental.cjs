@@ -34,7 +34,19 @@ for(const rng of [()=>0,()=>.999999,Math.random]){
  }
 }
 for(const total of [5,10,20,50])assert.equal(E.round({...E.defaults,preset:'custom',total}).length,total);
-assert.equal(E.round(E.defaults).length,10);
+for(const focusTotal of [5,10,undefined])for(const scope of ['first','last','all',undefined]){
+ const questions=E.round({...E.defaults,scope,focusTotal});
+ assert.equal(questions.length,scope==='first'||scope==='last'?(focusTotal??5):10);
+ questions.forEach(({terms},i)=>{
+  const first=scope==='first'||(scope!=='last'&&i<5);
+  assert.equal(terms.length,first?7:5);
+  assert.equal(terms.filter(n=>Math.abs(n)>9).length,first?0:2);
+  assert.equal(terms.filter(n=>n<0).length,[1,3].includes(i%5)?(first?2:1):0);
+ });
+}
+assert(!E.valid({...E.defaults,scope:'invalid'}));
 assert(!E.valid({...E.defaults,count:3,minus:3}));
+assert(!E.valid({...E.defaults,focusTotal:20}));
+assert.equal(E.round({...E.defaults,scope:'last'}).length,5);
 assert(!E.valid(null));
 console.log('PASS mental practice:',cases,'questions, seven-level pattern, configured widths, operations, nonnegative running totals and round sizes.');

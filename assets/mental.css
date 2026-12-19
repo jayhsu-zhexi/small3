@@ -97,3 +97,14 @@
 
 #mentalValue:focus{outline:none}
 #mentalTerms>div{min-height:0}
+
+#scopeLabel,#focusTotalLabel{margin-top:8px}
+@media(max-height:640px){
+ #mentalOptions .panel{padding:12px}
+ #mentalOptions h2{margin-bottom:4px;font-size:18px}
+ #mentalOptions p{margin:4px 0;line-height:1.25}
+ #mentalOptions select{min-height:36px;margin-top:1px}
+ #scopeLabel,#focusTotalLabel{margin-top:4px}
+ #mentalOptions .mental-preview{margin-top:5px;padding:4px 0}
+ #mentalOptions .mental-terms{gap:1px}
+}
