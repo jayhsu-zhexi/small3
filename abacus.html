@@ -1,6 +1,6 @@
 <!doctype html>
-<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#203c32"><title>珠算練習室｜學習星球</title><meta name="description" content="連續撥珠、自由撥珠、自訂加減乘題，按確認答案再判斷，慢慢練到答對。"><link rel="stylesheet" href="/assets/abacus.css?v=chain-7"><script defer src="/assets/abacus-engine.js?v=chain-4"></script><script defer src="/assets/abacus-ui.js?v=chain-7"></script><link rel="stylesheet" href="/assets/completion-party.css?v=crown-cheer-47"><script defer src="/assets/completion-art.js?v=bear-transform-49"></script><script defer src="/assets/completion-party.js?v=chain-7"></script></head>
-<body><div id="answerEffect" class="answer-effect" aria-hidden="true" hidden><div class="answer-badge"><span class="answer-symbol"></span><strong id="effectLabel"></strong></div></div><main id="room"><header><a href="/">← 學習星球</a><button type="button" id="pickStyle" aria-haspopup="dialog" aria-controls="styleDialog"><span class="style-picture" aria-hidden="true" id="styleIcon"></span><span id="styleName">5 檔</span> ▾</button><button id="soundToggle" class="sound-toggle" type="button" aria-pressed="true" aria-label="音效已開啟，按下關閉">♪ 音效開</button></header><div class="page-title"><div><p class="eyebrow">一珠一數，慢慢練習</p><h1>珠算練習室</h1></div><div class="page-actions"><span class="mode" id="mode">自由練習</span><button id="openProblem" class="secondary" type="button" aria-haspopup="dialog">練習設定</button></div></div>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#203c32"><title>珠算練習室｜學習星球</title><meta name="description" content="連續撥珠、自由撥珠、自訂加減乘題，按確認答案再判斷，慢慢練到答對。"><link rel="stylesheet" href="/assets/abacus.css?v=chain-7"><script defer src="/assets/abacus-engine.js?v=chain-4"></script><script defer src="/assets/abacus-ui.js?v=mental-1"></script><link rel="stylesheet" href="/assets/completion-party.css?v=crown-cheer-47"><script defer src="/assets/completion-art.js?v=bear-transform-49"></script><script defer src="/assets/completion-party.js?v=chain-7"></script><link rel="stylesheet" href="/assets/mental.css?v=1"><script defer src="/assets/mental-engine.js?v=1"></script><script defer src="/assets/mental-ui.js?v=2"></script></head>
+<body><div id="answerEffect" class="answer-effect" aria-hidden="true" hidden><div class="answer-badge"><span class="answer-symbol"></span><strong id="effectLabel"></strong></div></div><main id="room"><header><a href="/">← 學習星球</a><button type="button" id="pickStyle" aria-haspopup="dialog" aria-controls="styleDialog"><span class="style-picture" aria-hidden="true" id="styleIcon"></span><span id="styleName">5 檔</span> ▾</button><button id="soundToggle" class="sound-toggle" type="button" aria-pressed="true" aria-label="音效已開啟，按下關閉">♪ 音效開</button></header><div class="page-title"><div><p class="eyebrow">一珠一數，慢慢練習</p><h1>珠算練習室</h1></div><div class="page-actions"><span class="mode" id="mode">自由練習</span><button id="toMental" type="button">心算練習</button><button id="openProblem" class="secondary" type="button" aria-haspopup="dialog">練習設定</button></div></div>
 <dialog id="styleDialog" aria-labelledby="styleTitle"><div class="panel">
 <button id="closeStyle" type="button" class="dialog-close" aria-label="關閉算盤選擇">✕</button>
 <h2 id="styleTitle">選擇算盤</h2>
@@ -27,4 +27,44 @@
 <strong id="chainAccuracy"></strong><p id="chainSummary"></p>
 <button type="button" class="primary" id="chainAgain">再練一次</button>
 <button type="button" class="secondary" id="reportBack">返回算盤</button>
-</div></dialog><noscript>請啟用 JavaScript，才能撥動算珠。</noscript></main></body></html>
+</div></dialog><noscript>請啟用 JavaScript，才能撥動算珠。</noscript></main>
+<section id="mental" aria-label="心算練習" hidden>
+ <div class="mental-head"><button id="toBeads">← 珠算</button><h1>心算練習室</h1><button id="mentalSound" aria-label="切換心算音效">♪ 音效開</button><button id="mentalSetup">題型設定</button></div>
+ <div class="mental-board">
+  <div class="mental-progress"><b id="mentalLevel"></b><span id="mentalNumber"></span><time id="mentalClock">00:00</time></div>
+  <div id="mentalLights" aria-label="每題首次作答結果"></div>
+  <div class="mental-sheet">
+   <div id="mentalTerms" class="mental-terms" aria-label="直式題目"></div>
+   <div class="mental-result"><span>答案</span><output id="mentalValue" tabindex="-1" aria-label="心算答案"></output></div>
+  </div>
+  <div class="mental-controls">
+   <p id="mentalHint" role="status"></p>
+   <div id="mentalKeys"></div>
+   <button class="mental-go" id="mentalCheck">確認答案</button>
+  </div>
+ </div>
+</section>
+<dialog id="mentalOptions" aria-labelledby="mentalOptionsTitle">
+ <form class="panel" id="mentalForm">
+  <button type="button" class="dialog-close" id="mentalCancel" aria-label="取消設定">✕</button>
+  <h2 id="mentalOptionsTitle">心算練習設定</h2>
+  <label>題型<select id="mPreset"><option value="seven">七級心算（10 題）</option><option value="custom">自訂題型</option></select></label>
+  <p id="sevenNote">第 1～5 題為一位數 7 口，第 6～10 題為一、二位數混合 5 口。</p>
+  <div id="mentalCustom" hidden>
+   <label>數字位數<select id="mDigits"><option value="1">1 位數</option><option value="2">2 位數</option><option value="3">3 位數</option><option value="mixed">1～2 位混合</option></select></label>
+   <label>每題口數<select id="mCount"></select></label>
+   <label>運算方式<select id="mOperation"><option value="mixed">加減混合</option><option value="plus">純加法</option></select></label>
+   <label id="minusLabel">減法口數<select id="mMinus"><option value="0">隨機</option><option value="1">1 口</option><option value="2">2 口</option><option value="3">3 口</option></select></label>
+   <label>練習題數<select id="mTotal"></select></label>
+  </div>
+  <div class="mental-preview"><div><b>題目預覽</b><button type="button" id="refreshPreview">換一題</button></div><div id="mentalSample" class="mental-terms"></div></div>
+  <p>不限時，答對才進下一題。開始新一輪會重算成績。</p>
+  <button class="mental-go" type="submit">開始練習</button>
+ </form>
+</dialog>
+<dialog id="mentalReport" aria-labelledby="mentalTitle"><div class="completion-card">
+ <div class="completion-star">★</div><h2 id="mentalTitle">心算成績單</h2>
+ <strong id="mentalScore"></strong><p id="mentalStats"></p>
+ <button class="mental-go" id="mentalAgain">再練一次</button>
+ <button class="secondary" id="mentalDone">返回練習室</button>
+</div></dialog></body></html>

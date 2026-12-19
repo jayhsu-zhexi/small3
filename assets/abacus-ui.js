@@ -55,10 +55,10 @@
  }
  function waitForAnswer(){
   cancelAdvance();
-  if(!chain?.settings.autoAdvance||chain.locked||dirty||document.hidden||$('styleDialog').open||$('problemDialog').open)return;
+  if($('room').hidden||$('mentalOptions').open||!chain?.settings.autoAdvance||chain.locked||dirty||document.hidden||$('styleDialog').open||$('problemDialog').open)return;
   if(E.value(s)!==s.problem.answer)return;
   chain.pending=setTimeout(()=>{
-   if(chain&&!chain.locked&&!document.hidden&&!$('styleDialog').open&&!$('problemDialog').open&&E.value(s)===s.problem.answer)checkChain();
+   if(chain&&!chain.locked&&!document.hidden&&!$('mentalOptions').open&&!$('styleDialog').open&&!$('problemDialog').open&&E.value(s)===s.problem.answer)checkChain();
   },500);
  }
  function stopChain(){
@@ -66,7 +66,7 @@
   clearTimeout(chain?.timer);
   chain=null;
   stopSound();
-  $('pickStyle').disabled=$('openProblem').disabled=false;
+  $('toMental').disabled=$('pickStyle').disabled=$('openProblem').disabled=false;
   source(false);
  }
  function startChain(settings){
@@ -330,6 +330,18 @@
  $('closeProblem').addEventListener('click',()=>{cancelDraft();$('problemDialog').close();});
  $('problemDialog').addEventListener('cancel',()=>cancelDraft());
  $('problemDialog').addEventListener('close',()=>{draft=null;$('openProblem').focus();waitForAnswer();});
+ window.abacusBridge={
+  pause(){cancelAdvance();stopSound();hideEffect();$('room').hidden=true;},
+  resume(){stopSound();hideEffect();$('room').hidden=false;waitForAnswer();},
+  answer(correct){showEffect(correct);speak(correct);},
+  silence(){stopSound();hideEffect();},
+  enabled:()=>soundEnabled,
+  celebrate(total,perfect){
+   if(!window.CompletionParty)return;
+   party ||= window.CompletionParty.create(undefined,{perfectSound:true});
+   party.show({total,perfect,sound:soundEnabled&&!document.hidden});
+  }
+ };
  startChain(loadChain());
  if(typeof Image==='function'){const buttonImage=new Image();buttonImage.onload=()=>document.documentElement.classList.add('confirm-art-ready');buttonImage.src='/assets/abacus-confirm-v1.png';}
  // Decorative art is optional: controls remain usable if either image fails.
