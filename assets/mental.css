@@ -1,5 +1,5 @@
 #room[hidden],#mental[hidden],#mentalForm [hidden]{display:none!important}
-#toMental,.mental-head button,#refreshPreview{
+#toMental,.mental-head button{
  font:600 14px system-ui;color:#ffe7af;background:linear-gradient(#3c664f,#214634);
  border:1px solid #bd9d61;border-radius:10px;padding:7px 12px;min-height:40px;box-shadow:0 2px 2px #0005;white-space:nowrap
 }
@@ -57,9 +57,11 @@
 #mentalForm label{display:block;font-size:14px;font-weight:600}
 #mentalForm select{display:block;width:100%;background:#fffaf0;color:#234336;border:1px solid #bea375;border-radius:9px;padding:6px;min-height:40px;margin-top:3px;font:inherit}
 #mentalCustom{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0}
-.mental-preview{display:flex;justify-content:space-around;align-items:center;background:#fffbee;border:1px solid #c8ad78;border-radius:12px;padding:8px;margin-top:10px}
-#refreshPreview{display:block;margin-top:10px}
-#mentalSample{font-size:clamp(15px,2.4dvh,22px);text-align:right;gap:2px;min-width:5ch}
+.mental-preview{display:grid;grid-template-columns:1fr 1fr;background:#fffbee;border:1px solid #c8ad78;border-radius:12px;padding:8px 0;margin-top:10px;text-align:center}
+.mental-preview b{grid-column:1/-1;margin-bottom:6px}
+.mental-preview>div+div{border-left:1px solid #d5be92}
+.mental-preview strong{display:block;color:#72532c;font-size:13px;margin-bottom:5px}
+.mental-preview .mental-terms{font-size:clamp(15px,2.4dvh,22px);text-align:right;gap:2px;width:4ch;margin:auto}
 #mentalScore{font-size:22px;color:#28593d}
 #mentalStats{white-space:pre-line;line-height:1.8}
 #mentalDone{margin-top:12px}

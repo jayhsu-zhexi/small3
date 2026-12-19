@@ -3,7 +3,7 @@
  const $=id=>document.getElementById(id), engine=window.MentalPractice, bridge=window.abacusBridge;
  const options=$('mentalOptions'),screen=$('mental'),report=$('mentalReport');
  const key='small3.mental.v1';
- let settings=engine.defaults,session=null,previewIndex=0,tick,advance;
+ let settings=engine.defaults,session=null,tick,advance;
  try{
   const saved=JSON.parse(localStorage.getItem(key));
   if(engine.valid(saved))settings=saved;
@@ -35,7 +35,11 @@
   const short=$('mCount').value==='3';
   if(short&&$('mMinus').value==='3')$('mMinus').value='0';
   $('mMinus').options[3].disabled=short;
-  vertical($('mentalSample'),engine.question(selected(),previewIndex).terms);
+  $('sampleLeft').textContent=seven?'第 1～5 題範例':'範例一';
+  $('sampleRight').textContent=seven?'第 6～10 題範例':'範例二';
+  const config=selected();
+  vertical($('mentalSample'),seven?[8,3,-2,6,5,-4,7]:engine.question(config,0).terms);
+  vertical($('mentalSample2'),seven?[7,30,8,-20,9]:engine.question(config,1).terms);
  }
  function configure(){
   if(session?.locked&&!session.finished)return;
@@ -45,12 +49,10 @@
    const field=$('m'+name[0].toUpperCase()+name.slice(1));
    if(field)field.value=String(value);
   }
-  previewIndex=0;
   preview();
   options.showModal();
  }
  $('mentalForm').onchange=preview;
- $('refreshPreview').onclick=()=>{previewIndex=previewIndex===0?6:0;preview();};
  $('mentalCancel').onclick=()=>options.close();
  options.onclose=()=>{if(!screen.hidden)resumeClock();else bridge.resume();};
  $('mentalForm').onsubmit=e=>{
