@@ -8,7 +8,7 @@ E.setProblem(s,'99999','-','99999');assert.equal(E.check(s),true);E.setProblem(s
 const nodes=new Map();function el(){return {textContent:'',checked:false,value:'',disabled:false,style:{},dataset:{},attrs:{},events:{},children:[],setAttribute(k,v){this.attrs[k]=v;},addEventListener(k,f){this.events[k]=f;},append(...items){this.children.push(...items);},replaceChildren(...items){this.children=items;this.textContent=items.map(item=>item.textContent).join('');}};}function node(id){if(!nodes.has(id))nodes.set(id,el());return nodes.get(id);}
 node('first').value='12';node('second').value='7';const effectTimers=new Map();let effectTimerId=0;const document={getElementById:node,createElement:el};vm.runInNewContext(fs.readFileSync('assets/abacus-ui.js','utf8'),{window:{AbacusPractice:E,AudioContext:MockAudio},document,setTimeout(fn){effectTimers.set(++effectTimerId,fn);return effectTimerId;},clearTimeout(id){effectTimers.delete(id);}});
 const click=id=>node(id).events.click(),submit=()=>node('problemForm').events.submit({preventDefault(){}});
-assert.equal(audioCreates,0);assert.equal(node('field').children.length,5);assert.equal(node('check').disabled,true);submit();assert.equal(node('check').disabled,false);assert.equal(node('value').textContent,'0');
+assert.equal(audioCreates,0);assert.equal(node('field').children.length,5);assert.equal(node('check').disabled,false);assert.equal(node('chainRange').value,'99');click('free');assert.equal(node('check').disabled,true);submit();assert.equal(node('check').disabled,false);assert.equal(node('value').textContent,'0');
 const bead=(col,i)=>node('field').children[col].children[i].events.click();
 bead(3,1);bead(4,4);bead(4,0);assert.equal(node('value').textContent,'19');assert.notEqual(node('feedback').dataset.kind,'success');click('check');assert.equal(node('feedback').dataset.kind,'success');bead(4,0);assert.equal(node('feedback').dataset.kind,'');click('check');assert.equal(node('feedback').dataset.kind,'retry');bead(4,0);click('check');assert.equal(node('feedback').dataset.kind,'success');
 click('clear');assert.equal(node('value').textContent,'0');assert(node('question').textContent.includes('12'));node('first').value='3';node('first').events.input();assert.equal(node('check').disabled,true);node('subtract').checked=true;submit();assert(node('formError').textContent);assert.equal(node('check').disabled,true);node('second').value='2';submit();assert.equal(node('check').disabled,false);bead(4,1);click('check');assert.equal(node('feedback').dataset.kind,'success');click('free');assert.equal(node('check').disabled,true);assert.equal(node('value').textContent,'1');
@@ -119,3 +119,97 @@ const productStorage=new Map(),productAdapter={getItem:k=>productStorage.get(k)|
 productUI('openProblem').events.click();productUI('manualOperation').value='mixed';productUI('manualOperation').events.change();assert.equal(productUI('manualCount').disabled,false);productUI('closeProblem').events.click();assert.equal(productUI('manualOperation').value,'*');assert.equal(productUI('manualCount').disabled,true);
 productUI('autoOperation').value='*';productUI('autoCount').value='5';productUI('autoOperation').events.change();assert.equal(productUI('autoCount').value,'2');assert.equal(productUI('autoCount').disabled,true);productUI('autoLimit').value='100';productUI('computerForm').events.submit({preventDefault(){}});assert(productUI('question').textContent.includes(' × '));productUI('autoOperation').value='mixed';productUI('autoOperation').events.change();assert.equal(productUI('autoCount').disabled,false);
 console.log('PASS multiplication: exact integer/decimal answers, atomic range/precision rejection, bounded nonrepeating computer pairs, manual preview/judging/storage/cancel and automatic two-number settings.');
+
+// Continuous practice preserves a solved board and bounds only the new operand.
+for(const mode of ['5','7','7+2'])for(const operation of ['mixed','+','-']){
+ const board=E.create(mode),settings={min:7,max:99,total:0,operation};
+ for(let i=0;i<2000;i++){
+  const start=E.value(board),reset=E.nextChain(board,settings,i===0);
+  const {a,b,op,answer}=board.problem;
+  if(!reset)assert.equal(a,start);
+  else assert(a>=7&&a<=99);
+  assert.equal(E.value(board),a);
+  assert(b>=7&&b<=99&&answer>=0&&answer<=board.max);
+  if(operation!=='mixed')assert.equal(op,operation);
+  board.digits=String(answer*board.scale).padStart(board.digits.length,'0').split('').map(Number);
+  assert(E.check(board));
+ }
+}
+{
+ const board=E.create(),settings={min:99,max:99,total:10,operation:'+'};
+ E.nextChain(board,settings,true);
+ assert.equal(board.problem.answer,198);
+ E.nextChain(board,{...settings,operation:'-'},true);
+ assert.equal(board.problem.answer,0);
+ E.clear(board);
+ assert(E.check(board));
+ assert(!E.nextChain(board,{...settings,operation:'mixed'}));
+ assert.equal(board.problem.a,0);
+ assert.throws(()=>E.nextChain(board,{...settings,min:0}));
+ assert.throws(()=>E.nextChain(board,{...settings,min:99999,max:99999}));
+}
+{
+ const views=new Map(),get=id=>{if(!views.has(id))views.set(id,el());return views.get(id);};
+ const jobs=new Map(),clips=[],store=new Map();let tid=0,partyOptions;
+ get('problemDialog').close=()=>{};
+ get('chainReport').showModal=()=>{get('chainReport').open=true;};
+ const win={AbacusPractice:E,Audio:class{constructor(url){this.url=url;}pause(){}play(){clips.push(this.url);}},
+  localStorage:{getItem:k=>store.get(k),setItem:(k,v)=>store.set(k,v)},
+  CompletionParty:{create:()=>({show:opts=>partyOptions=opts,stopSound(){}})}};
+ vm.runInNewContext(fs.readFileSync('assets/abacus-ui.js','utf8'),{window:win,document:{getElementById:get,createElement:el},
+  setTimeout(fn){jobs.set(++tid,fn);return tid;},clearTimeout(id){jobs.delete(id);}});
+ const tap=id=>get(id).events.click();
+ get('chainRange').value='custom';get('chainMin').value=get('chainMax').value='1';get('chainOp').value='+';
+ get('chainForm').events.submit({preventDefault(){}});
+ assert.equal(JSON.parse(store.get('small3.abacus.chain.v1')).min,1);
+ tap('check');tap('check');assert.equal(get('missCount').textContent,1);
+ assert(clips[0].includes('wrong-voice'));
+ const press=(col,n)=>get('field').children[col].children[n].events.click();
+ press(4,0);tap('restoreStart');assert.equal(get('value').textContent,'1');
+ for(let n=2;n<=11;n++){
+  assert.equal(get('value').textContent,String(n-1));
+  if(n%5===0){press(4,1);press(4,0);if(n===10)press(3,1);}
+  else press(4,n%5);
+  tap('check');tap('check');
+  assert(get('check').disabled);
+  assert(clips.at(-1).includes('correct-voice'));
+  for(const fn of [...jobs.values()])fn();
+  jobs.clear();
+ }
+ assert.equal(partyOptions.perfect,false);
+ assert.equal(get('chainAccuracy').textContent,'首次答對率 90%');
+ assert.equal(get('chainLights').children[0].dataset.state,'miss');
+ assert.equal(get('chainLights').children[9].dataset.state,'hit');
+ get('autoAdvance').checked=true;
+ get('chainForm').events.submit({preventDefault(){}});
+ assert(get('check').hidden);
+ assert(JSON.parse(store.get('small3.abacus.chain.v1')).autoAdvance);
+ const flush=()=>{const batch=[...jobs.values()];jobs.clear();batch.forEach(fn=>fn());};
+ const played=clips.length;
+ press(4,2);press(4,3);flush();
+ assert.equal(clips.length,played);
+ assert.equal(get('missCount').textContent,0);
+ tap('restoreStart');press(4,2);tap('restoreStart');flush();
+ assert.equal(get('value').textContent,'1');
+ assert.equal(clips.length,played);
+ press(4,2);flush();flush();
+ assert.equal(clips.length,played+1);
+ assert.equal(get('question').textContent,'2 ＋ 1 ＝ ?');
+ assert.equal(get('value').textContent,'2');
+ press(4,3);tap('chainEnd');flush();
+ assert.equal(get('chainAccuracy').textContent,'完成 1 題');
+ assert.equal(clips.length,played+1);
+ assert(!get('check').hidden);
+ tap('free');assert(get('check').hidden);
+ assert.equal(get('room').dataset.chain,'free');
+ assert.equal(get('chainBar').hidden,true);
+ assert.equal(get('clear').hidden,false);
+ assert.equal(get('value').textContent,'3');
+ get('chainForm').events.submit({preventDefault(){}});
+ assert.equal(get('room').dataset.chain,'on');
+ get('autoAdvance').checked=false;
+ get('chainForm').events.submit({preventDefault(){}});
+ assert(!get('check').hidden);
+ console.log('PASS automatic: transient answer, restore, saved setting, one advance, no false misses and safe finish.');
+}
+console.log('PASS continuous: 18,000 questions, zero, carry, retry, voices, saved range, 10-question report and celebration.');

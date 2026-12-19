@@ -44,5 +44,33 @@
   if(previous&&signature({terms,ops})===signature(previous))terms[0]++;
   setSequence(s,terms,ops);
  }
- const api={MAX,create,value,move,clear,setProblem,setSequence,check,free,randomProblem,randomSequence};if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.AbacusPractice=api;
+
+ function validateChain({min,max,operation,total}){
+  if(!Number.isInteger(min)||!Number.isInteger(max)||min<1||max>99999||min>max)
+   throw Error('請填 1～99,999 的整數，最小值不能比最大值大。');
+  if(!['mixed','+','-'].includes(operation)||![0,10,20,50].includes(total))
+   throw Error('請重新選擇運算方式與題數。');
+ }
+ function restoreStart(s){
+  s.digits=String(s.problem.a*s.scale).padStart(s.digits.length,'0').split('').map(Number);
+  s.result=null;
+ }
+ function nextChain(s,settings,first=false,rng=Math.random){
+  validateChain(settings);
+  const {min,max,operation}=settings,cap=Math.floor(s.max);
+  if(operation==='+'&&2*min>cap)throw Error('這個範圍無法相加，請降低最小值或改用 7 檔。');
+  const pick=high=>min+Math.floor(rng()*(high-min+1));
+  const canAdd=a=>operation!=='-'&&cap-a>=min;
+  const canSubtract=a=>operation!=='+'&&a>=min;
+  let a=value(s);
+  const restart=first||(!canAdd(a)&&!canSubtract(a));
+  if(restart)a=pick(operation==='+'?Math.min(max,cap-min):max);
+  const add=canAdd(a)&&(!canSubtract(a)||rng()<.5);
+  const b=pick(Math.min(max,add?cap-a:a));
+  s.problem={a,b,op:add?'+':'-',answer:add?a+b:a-b};
+  if(restart)restoreStart(s);
+  s.result=null;
+  return restart;
+ }
+ const api={validateChain,nextChain,restoreStart,MAX,create,value,move,clear,setProblem,setSequence,check,free,randomProblem,randomSequence};if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.AbacusPractice=api;
 })(typeof window==='undefined'?globalThis:window);

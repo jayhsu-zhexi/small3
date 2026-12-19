@@ -34,6 +34,11 @@ function create(env=root,settings={}){
     const perfect=options.perfect===true;medal.hidden=!perfect;lights.hidden=!perfect;dialog.setAttribute('data-perfect',String(perfect));dialog.setAttribute('aria-label',perfect?'十題全綠，100分小熊慶祝':'完成十題，熊熊慶祝通關');
     dialog.querySelector('.bp-heading h2').textContent=perfect?'全部答對！':'通關成功！';dialog.querySelector('.bp-heading p').hidden=perfect;dialog.querySelector('.bp-caption').hidden=true;sides.hidden=!perfect;
     dialog.querySelector('.bp-normal-bear').hidden=perfect;dialog.querySelector('.bp-confetti').hidden=perfect;cheerCanvas.hidden=!perfect;cheerConfetti.hidden=!perfect;
+    if(options.total){
+      dialog.querySelector('.bp-heading span').textContent='完成 '+options.total+' 題';
+      dialog.setAttribute('aria-label','完成 '+options.total+' 題，'+(perfect?'100 分！':'')+'熊熊慶祝通關');
+      lights.hidden=!perfect||options.total!==10;
+    }
     previousFocus=doc.activeElement;dialog.showModal();
     const stage=dialog.querySelector('.bp-stage'),heading=dialog.querySelector('.bp-heading');
     const reduced=env.matchMedia?.('(prefers-reduced-motion: reduce)').matches,burstAt=820,current=run;
